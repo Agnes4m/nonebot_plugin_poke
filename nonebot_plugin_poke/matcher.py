@@ -2,7 +2,7 @@ import random
 from pathlib import Path
 from typing import Optional
 
-from nonebot.adapters.onebot.v11 import PokeNotifyEvent
+from nonebot.adapters.onebot.v11 import Bot, PokeNotifyEvent
 from nonebot.log import logger
 from nonebot.matcher import Matcher
 
@@ -26,14 +26,14 @@ async def _send_pic_text(matcher: Matcher) -> None:
     await PS.pic_or_text(pic_path, text, matcher)
 
 
-async def poke_reply(event: PokeNotifyEvent, matcher: Matcher) -> None:
+async def poke_reply(bot: Bot, event: PokeNotifyEvent, matcher: Matcher) -> None:
     """戳一戳回复主逻辑"""
     logger.debug(f"收到戳一戳事件，群号: {event.group_id}, 用户: {event.user_id}")
 
     # 发送回戳
     if config.poke_send_poke:
         try:
-            await PS.poke_send(event, matcher)
+            await PS.poke_send(bot, event, matcher)
         except Exception as e:
             logger.warning(f"发送回戳失败: {e}")
 

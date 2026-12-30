@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from io import BytesIO
 from typing import Optional
 
-from nonebot.adapters.onebot.v11 import MessageEvent, PokeNotifyEvent
+from nonebot.adapters.onebot.v11 import Bot, MessageEvent, PokeNotifyEvent
 from nonebot.log import logger
 from nonebot.matcher import Matcher
 from nonebot.plugin import PluginMetadata
@@ -13,7 +13,7 @@ from .config import config
 from .matcher import poke_reply
 from .utils import get_data, poke_rule
 
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 __plugin_meta__ = PluginMetadata(
     name="戳一戳事件",
     description="自定义群聊戳一戳事件",
@@ -35,10 +35,10 @@ poke_ = on_notice(
 
 
 @poke_.handle()
-async def _handle_poke(event: PokeNotifyEvent, matcher: Matcher) -> None:
+async def _handle_poke(bot: Bot, event: PokeNotifyEvent, matcher: Matcher) -> None:
     """处理戳一戳事件"""
     logger.info("戳戳触发")
-    await poke_reply(event, matcher)
+    await poke_reply(bot, event, matcher)
 
 
 add_pic = on_command("zq", aliases={"抓图"}, priority=30)

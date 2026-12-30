@@ -37,7 +37,7 @@ _✨Nonebot & 自定义戳戳群聊事件 ✨_
 
 **如果使用 napcat，请将版本更新到 1.6.6 或者以上，否则这个功能用不了**
 
-**如果使用非gocq，则暂时无法使用反戳戳的回复**
+回戳默认关闭。NapCat 可设置 `poke_send_poke = True`，使用 `send_poke`，动作不存在时尝试 `group_poke` 或 `friend_poke`。回戳失败不会阻止普通回复。
 
 ## 安装
 
@@ -69,8 +69,10 @@ pip install nonebot_plugin_poke
     bot_nickname = '宁宁'
     # 是否回复图片
     poke_send_pic = False
-    # 是否回复戳戳 (接口失效)
-    # poke_send_poke = False
+    # 是否回戳
+    poke_send_poke = False
+    # 仅在使用支持旧版 poke 消息段的 go-cqhttp 时开启
+    poke_legacy_segment = False
     # 是否回复文字
     poke_send_text = True
     # 是否回复音频

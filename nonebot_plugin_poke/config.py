@@ -4,6 +4,7 @@ from typing import Annotated
 from nonebot import get_plugin_config
 from pydantic import (
     BaseModel,
+    ConfigDict,
     Field,
     field_validator,
 )
@@ -59,6 +60,8 @@ class ConfigModel(BaseModel):
             description="是否回戳",
         ),
     ]
+
+    poke_legacy_segment: bool = False
 
     poke_send_text: Annotated[
         bool,
@@ -118,8 +121,7 @@ class ConfigModel(BaseModel):
         (base_path / "pic").mkdir(parents=True, exist_ok=True)
         (base_path / "acc").mkdir(parents=True, exist_ok=True)
 
-    class Config:
-        extra = "ignore"
+    model_config = ConfigDict(extra="ignore")
 
 
 config = get_plugin_config(ConfigModel)

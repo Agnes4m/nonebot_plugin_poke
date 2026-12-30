@@ -6,7 +6,8 @@ from typing import AsyncGenerator, Optional
 import aiofiles
 import aiohttp
 from nonebot.adapters import Event
-from nonebot.adapters.onebot.v11 import Message, MessageSegment, PokeNotifyEvent
+from nonebot.adapters.onebot.v11 import Bot, Message, MessageSegment, PokeNotifyEvent
+from nonebot.adapters.onebot.v11.exception import ActionFailed, ApiNotAvailable
 from nonebot.log import logger
 from nonebot.matcher import Matcher
 
@@ -160,11 +161,29 @@ class PokeSender:
         self.text_manager = TextManager(self.resource_manager, config.bot_nickname)
         self.media_manager = MediaManager(self.resource_manager)
 
-    async def poke_send(self, event: PokeNotifyEvent, matcher: Matcher) -> None:
-        """发送回戳"""
-        await matcher.send(
-            Message([MessageSegment("poke", {"qq": str(event.user_id)})]),
-        )
+    async def poke_send(
+        self, bot: Bot, event: PokeNotifyEvent, matcher: Matcher
+    ) -> None:
+        """使用协议端动作回戳，避免不支持 poke 消息段的客户端收到空消息。"""
+        if config.poke_legacy_segment:
+            await matcher.send(
+                Message([MessageSegment("poke", {"qq": str(event.user_id)})])
+            )
+            return
+
+        params = {"user_id": event.user_id}
+        if event.group_id:
+            params["group_id"] = event.group_id
+        try:
+            await bot.call_api("send_poke", **params, target_id=event.user_id)
+            return
+        except ApiNotAvailable:
+            pass
+        except ActionFailed as exc:
+            # 仅在动作不存在时兼容旧接口。权限、网络和后端错误不重发。
+            if str(exc.info.get("retcode")) not in {"1404", "10002"}:
+                raise
+        await bot.call_api("group_poke" if event.group_id else "friend_poke", **params)
 
     async def pic_send(self) -> Optional[Path]:
         """获取随机图片路径"""
@@ -204,6 +223,9 @@ class PokeSender:
 async def poke_rule(event: Event) -> bool:
     """戳一戳事件规则"""
     if not isinstance(event, PokeNotifyEvent) or event.target_id != event.self_id:
+        return False
+
+    if event.user_id == event.self_id:
         return False
 
     group = event.group_id
