@@ -1,3 +1,4 @@
+from __future__ import annotations
 from pathlib import Path
 from typing import Annotated
 
@@ -10,9 +11,21 @@ from pydantic import (
 )
 
 
+class ReplyOptions(BaseModel):
+    probability: float | None = Field(None, ge=0, le=1)
+    cooldown: float | None = Field(None, ge=0)
+    text: bool | None = None
+    pic: bool | None = None
+    acc: bool | None = None
+    poke: bool | None = None
+
+
 class ConfigModel(BaseModel):
     """插件配置模型"""
 
+    poke_probability: float = Field(1, ge=0, le=1)
+    poke_cooldown: float = Field(0, ge=0)
+    poke_groups: dict[str, ReplyOptions] = Field(default_factory=dict)
     bot_nickname: Annotated[
         str,
         Field(

@@ -125,3 +125,6 @@ pip install nonebot_plugin_poke
 ## 参考
 
 - [智障回复](https://github.com/Special-Week/nonebot_plugin_smart_reply)
+
+全局回复概率 POKE_PROBABILITY 默认 1，POKE_COOLDOWN 默认 0 秒，按机器人、群、用户分别冷却。群级设置示例：
+`POKE_GROUPS={"123":{"probability":0.5,"cooldown":15,"poke":false,"text":true,"pic":false,"acc":false}}`。未填写的选项沿用全局配置，原有黑白名单优先。

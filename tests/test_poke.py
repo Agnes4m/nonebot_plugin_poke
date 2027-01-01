@@ -84,3 +84,15 @@ def test_switches(lab, monkeypatch):
     asyncio.run(reply(bot, poke(), matcher))
     bot.call_api.assert_not_called()
     assert matcher.send.await_args.args[0][0].type == "poke"
+
+
+def test_group_limits(lab,monkeypatch):
+    from nonebot_plugin_poke.config import ReplyOptions
+    from nonebot_plugin_poke.matcher import policy
+    cfg = lab[0]
+    monkeypatch.setattr(cfg,"poke_groups",{"8":ReplyOptions(probability=0),"9":ReplyOptions(cooldown=5,text=True)})
+    assert policy(poke(8)) is None
+    assert policy(poke(9))["text"]
+    assert policy(poke(9)) is None
+    assert policy(poke(9,user=99))
+    assert not policy(poke(10))["text"]
